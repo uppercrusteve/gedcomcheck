@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+# 最小权限：仅只读仓库内容；不发布、不写包、不访问 secrets。
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run offline unit tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+          PYTHONUTF8: "1"
+        run: |
+          python -m unittest discover -s tests -v
+
+      - name: CLI smoke tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+          PYTHONUTF8: "1"
+        run: |
+          python -m gedcomcheck --version
+          python -m gedcomcheck examples/example.ged --json > /dev/null
+          # 悬空引用/缺 NAME 等 medium 问题必须以退出码 1 结束（显式捕获，避免 shell 提前退出）。
+          printf '0 HEAD\n0 @F1@ FAM\n1 HUSB @I9@\n0 TRLR\n' > /tmp/dangling.ged
+          set +e
+          python -m gedcomcheck /tmp/dangling.ged > /dev/null
+          status=$?
+          set -e
+          echo "dangling-reference exit code: $status"
+          test "$status" -eq 1

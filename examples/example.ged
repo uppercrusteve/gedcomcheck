@@ -1,0 +1,44 @@
+0 HEAD
+1 SOUR gedcomcheck-test-fixture
+2 NAME Synthetic offline fixture
+1 GEDC
+2 VERS 5.5.1
+2 FORM GEDCOM
+1 CHAR UTF-8
+1 SUBM @M1@
+0 @I1@ INDI
+1 NAME Li Lei /测试/
+1 SEX M
+1 BIRT
+2 DATE 3 JAN 1900
+1 DEAT
+2 DATE 12 DEC 1975
+1 NOTE @N1@
+1 SOUR @S1@
+1 OBJE @O1@
+0 @I2@ INDI
+1 NAME Wang Fang /测试/
+1 SEX F
+0 @I3@ INDI
+1 NAME Li Jie /测试/
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I3@
+1 MARR
+2 DATE ABT 1925
+0 @F2@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+0 @N1@ NOTE A plain synthetic note.
+0 @S1@ SOUR
+1 TITL 测试来源
+1 REPO @R1@
+0 @R1@ REPO
+1 NAME 测试仓库
+0 @O1@ OBJE
+1 FILE example.jpg
+1 FORM jpg
+0 @M1@ SUBM
+1 NAME 测试提交者
+0 TRLR
