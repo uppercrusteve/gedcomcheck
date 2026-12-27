@@ -90,7 +90,9 @@ def validate_date_value(value: str) -> tuple[bool, str]:
         return True, ""
 
     if upper.startswith("BET "):
-        match = re.fullmatch(r"BET[ \t]+(.+?)[ \t]+AND[ \t]+(.+)", text, flags=re.IGNORECASE)
+        match = re.fullmatch(
+            r"BET[ \t]+(.+?)[ \t]+AND[ \t]+(.+)", text, flags=re.IGNORECASE
+        )
         if not match:
             return False, "BET 范围应写成 BET <日期> AND <日期>"
         ok1, reason1 = _parse_simple(match.group(1))
@@ -102,7 +104,9 @@ def validate_date_value(value: str) -> tuple[bool, str]:
         return True, ""
 
     if upper.startswith("FROM "):
-        match = re.fullmatch(r"FROM[ \t]+(.+?)[ \t]+TO[ \t]+(.+)", text, flags=re.IGNORECASE)
+        match = re.fullmatch(
+            r"FROM[ \t]+(.+?)[ \t]+TO[ \t]+(.+)", text, flags=re.IGNORECASE
+        )
         if match:
             ok1, reason1 = _parse_simple(match.group(1))
             if not ok1:
@@ -111,18 +115,18 @@ def validate_date_value(value: str) -> tuple[bool, str]:
             if not ok2:
                 return False, f"FROM 结束日期无效：{reason2}"
             return True, ""
-        ok, reason = _parse_simple(text[len("FROM"):].strip())
+        ok, reason = _parse_simple(text[len("FROM") :].strip())
         return (True, "") if ok else (False, f"FROM 日期无效：{reason}")
 
     if upper.startswith("TO "):
-        ok, reason = _parse_simple(text[len("TO"):].strip())
+        ok, reason = _parse_simple(text[len("TO") :].strip())
         return (True, "") if ok else (False, f"TO 日期无效：{reason}")
 
     for prefix in PREFIXES:
         if upper == prefix:
             return False, f"{prefix} 后缺少日期"
         if upper.startswith(prefix + " "):
-            rest = text[len(prefix):].strip()
+            rest = text[len(prefix) :].strip()
             if prefix == "INT":
                 cleaned = _INT_PHRASE_RE.fullmatch(rest)
                 if cleaned:

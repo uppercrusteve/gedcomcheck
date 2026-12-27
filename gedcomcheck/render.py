@@ -37,7 +37,9 @@ def render_text(report: Report) -> str:
         f"｜最大层级 {summary.max_depth}"
         f"｜物理行 {summary.lines}"
     )
-    lines.append("说明：高=结构错误，中=质量问题警告；二者均使退出码为 1，低/提示不影响退出码。")
+    lines.append(
+        "说明：高=结构错误，中=质量问题警告；二者均使退出码为 1，低/提示不影响退出码。"
+    )
     lines.append("")
     if not report.findings:
         lines.append("未发现任何问题。")
@@ -47,7 +49,9 @@ def render_text(report: Report) -> str:
             label = SEVERITY_LABELS.get(finding.severity, finding.severity)
             record = finding.record if finding.record is not None else "-"
             tag = finding.tag if finding.tag is not None else "-"
-            lines.append(f"  [{label}] {finding.code} 第{finding.line}行 记录={record} 标签={tag}")
+            lines.append(
+                f"  [{label}] {finding.code} 第{finding.line}行 记录={record} 标签={tag}"
+            )
             lines.append(f"        {finding.message}")
             lines.append(f"        → 建议：{finding.suggestion}")
     lines.append("")

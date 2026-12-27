@@ -50,10 +50,14 @@ class Entry:
 def decode_bytes(data: bytes) -> str:
     """Decode strict UTF-8, optionally with a leading UTF-8 BOM."""
     if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
-        raise GedcomInputError("检测到 UTF-16 BOM；仅支持 UTF-8 / UTF-8-BOM 文本，本工具不做转码")
-    body = data[len(codecs.BOM_UTF8):] if data.startswith(codecs.BOM_UTF8) else data
+        raise GedcomInputError(
+            "检测到 UTF-16 BOM；仅支持 UTF-8 / UTF-8-BOM 文本，本工具不做转码"
+        )
+    body = data[len(codecs.BOM_UTF8) :] if data.startswith(codecs.BOM_UTF8) else data
     if b"\x00" in body:
-        raise GedcomInputError("输入包含 NUL 字节，疑似二进制或 UTF-16；仅支持 UTF-8 / UTF-8-BOM 文本")
+        raise GedcomInputError(
+            "输入包含 NUL 字节，疑似二进制或 UTF-16；仅支持 UTF-8 / UTF-8-BOM 文本"
+        )
     try:
         return body.decode("utf-8", errors="strict")
     except UnicodeDecodeError as exc:

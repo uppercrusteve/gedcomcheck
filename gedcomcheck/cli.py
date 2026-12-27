@@ -27,9 +27,20 @@ def build_parser() -> argparse.ArgumentParser:
         prog="gedcomcheck",
         description="GEDCOM 5.5.1/7 常用结构的离线静态体检（不做家谱推断，不认证完整规范，不解 ANSEL）。",
     )
-    parser.add_argument("path", nargs="?", default="-", help="文本 .ged/.gedcom 文件路径；省略或 - 表示从 stdin 读取")
-    parser.add_argument("--json", action="store_true", help="输出机器可读 JSON（含 summary 与 findings）")
-    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument(
+        "path",
+        nargs="?",
+        default="-",
+        help="文本 .ged/.gedcom 文件路径；省略或 - 表示从 stdin 读取",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="输出机器可读 JSON（含 summary 与 findings）",
+    )
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {__version__}"
+    )
     return parser
 
 

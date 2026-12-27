@@ -96,10 +96,17 @@ class TestCleanAndEncoding(unittest.TestCase):
         report = check_text("0 HEAD\n0 TRLR\n")
         self.assertEqual([], report.findings)
         self.assertEqual(0, report.exit_code)
-        self.assertEqual((2, 0, 0, 0, 2, 0), (
-            report.summary.records, report.summary.individuals, report.summary.families,
-            report.summary.sources, report.summary.other, report.summary.max_depth,
-        ))
+        self.assertEqual(
+            (2, 0, 0, 0, 2, 0),
+            (
+                report.summary.records,
+                report.summary.individuals,
+                report.summary.families,
+                report.summary.sources,
+                report.summary.other,
+                report.summary.max_depth,
+            ),
+        )
 
     def test_clean_example_has_no_findings_and_exit_zero(self):
         report = check_text(CLEAN)
@@ -176,7 +183,9 @@ class TestStructureRules(unittest.TestCase):
         self.assertIn("DUPLICATE_TRLR", codes_of(report))
 
     def test_content_after_trlr_is_high(self):
-        report = check_text("0 HEAD\n0 @I1@ INDI\n1 NAME A /B/\n0 TRLR\n0 @I2@ INDI\n1 NAME C /D/\n")
+        report = check_text(
+            "0 HEAD\n0 @I1@ INDI\n1 NAME A /B/\n0 TRLR\n0 @I2@ INDI\n1 NAME C /D/\n"
+        )
         self.assertIn("CONTENT_AFTER_TRLR", codes_of(report))
         finding = first_finding(report, "CONTENT_AFTER_TRLR")
         self.assertEqual(5, finding.line)
@@ -221,7 +230,9 @@ class TestStructureRules(unittest.TestCase):
 
 class TestXrefAndPointers(unittest.TestCase):
     def test_duplicate_xref_is_high(self):
-        report = check_text("0 HEAD\n0 @I1@ INDI\n1 NAME A /B/\n0 @I1@ INDI\n1 NAME C /D/\n0 TRLR\n")
+        report = check_text(
+            "0 HEAD\n0 @I1@ INDI\n1 NAME A /B/\n0 @I1@ INDI\n1 NAME C /D/\n0 TRLR\n"
+        )
         self.assertIn("DUPLICATE_XREF", codes_of(report))
         self.assertEqual("high", first_finding(report, "DUPLICATE_XREF").severity)
 
@@ -247,7 +258,9 @@ class TestXrefAndPointers(unittest.TestCase):
         self.assertEqual(1, report.exit_code)
 
     def test_child_pointing_to_family_is_type_mismatch(self):
-        report = check_text("0 HEAD\n0 @F1@ FAM\n0 @I1@ INDI\n1 NAME A /B/\n0 @F2@ FAM\n1 CHIL @F1@\n0 TRLR\n")
+        report = check_text(
+            "0 HEAD\n0 @F1@ FAM\n0 @I1@ INDI\n1 NAME A /B/\n0 @F2@ FAM\n1 CHIL @F1@\n0 TRLR\n"
+        )
         self.assertIn("REFERENCE_TYPE_MISMATCH", codes_of(report))
         finding = first_finding(report, "REFERENCE_TYPE_MISMATCH")
         self.assertIn("CHIL", finding.message)
@@ -262,7 +275,9 @@ class TestXrefAndPointers(unittest.TestCase):
         self.assertEqual("FAMC", first_finding(report, "REFERENCE_TYPE_MISMATCH").tag)
 
     def test_dangling_sour_pointer_is_medium(self):
-        report = check_text("0 HEAD\n0 @I1@ INDI\n1 NAME A /B/\n1 SOUR @S404@\n0 TRLR\n")
+        report = check_text(
+            "0 HEAD\n0 @I1@ INDI\n1 NAME A /B/\n1 SOUR @S404@\n0 TRLR\n"
+        )
         self.assertIn("DANGLING_REFERENCE", codes_of(report))
         self.assertEqual("SOUR", first_finding(report, "DANGLING_REFERENCE").tag)
 
@@ -324,7 +339,9 @@ class TestRecordStructureHeuristics(unittest.TestCase):
         self.assertEqual("medium", first_finding(report, "FAM_EMPTY").severity)
 
     def test_family_with_child_only_is_not_empty(self):
-        report = check_text("0 HEAD\n0 @I1@ INDI\n1 NAME A /B/\n0 @F1@ FAM\n1 CHIL @I1@\n0 TRLR\n")
+        report = check_text(
+            "0 HEAD\n0 @I1@ INDI\n1 NAME A /B/\n0 @F1@ FAM\n1 CHIL @I1@\n0 TRLR\n"
+        )
         self.assertEqual([], report.findings)
 
     def test_duplicate_single_tag_is_medium(self):
@@ -349,7 +366,9 @@ class TestRecordStructureHeuristics(unittest.TestCase):
         self.assertNotIn("UNCOMMON_TAG", codes_of(report))
 
     def test_uncommon_standard_looking_tag_is_medium(self):
-        report = check_text("0 HEAD\n0 @I1@ INDI\n1 NAME A /B/\n1 FAKE custom text\n0 TRLR\n")
+        report = check_text(
+            "0 HEAD\n0 @I1@ INDI\n1 NAME A /B/\n1 FAKE custom text\n0 TRLR\n"
+        )
         self.assertIn("UNCOMMON_TAG", codes_of(report))
         self.assertEqual("medium", first_finding(report, "UNCOMMON_TAG").severity)
 
@@ -389,9 +408,13 @@ class TestDates(unittest.TestCase):
         self.assertEqual(1, report.exit_code)
 
     def test_leap_february_accepts_only_valid_day(self):
-        leap = check_text("0 HEAD\n0 @I1@ INDI\n1 NAME A /B/\n1 BIRT\n2 DATE 29 FEB 2000\n0 TRLR\n")
+        leap = check_text(
+            "0 HEAD\n0 @I1@ INDI\n1 NAME A /B/\n1 BIRT\n2 DATE 29 FEB 2000\n0 TRLR\n"
+        )
         self.assertEqual([], leap.findings)
-        common = check_text("0 HEAD\n0 @I1@ INDI\n1 NAME A /B/\n1 BIRT\n2 DATE 29 FEB 1900\n0 TRLR\n")
+        common = check_text(
+            "0 HEAD\n0 @I1@ INDI\n1 NAME A /B/\n1 BIRT\n2 DATE 29 FEB 1900\n0 TRLR\n"
+        )
         self.assertIn("INVALID_DATE", codes_of(common))
 
 
@@ -420,9 +443,21 @@ class TestSummaryJsonAndExitCodes(unittest.TestCase):
         self.assertEqual(__version__, data["version"])
         self.assertEqual("gedcomcheck", data["tool"])
         self.assertEqual(0, data["exit_code"])
-        self.assertEqual({"records", "individuals", "families", "sources", "other",
-                          "defined_xrefs", "resolved_refs", "unresolved_refs", "max_depth", "lines"},
-                         set(data["summary"]))
+        self.assertEqual(
+            {
+                "records",
+                "individuals",
+                "families",
+                "sources",
+                "other",
+                "defined_xrefs",
+                "resolved_refs",
+                "unresolved_refs",
+                "max_depth",
+                "lines",
+            },
+            set(data["summary"]),
+        )
         self.assertEqual([], data["findings"])
         self.assertIn("静态启发式", "".join(data["limitations"]))
         self.assertIn("ANSEL", "".join(data["limitations"]))
@@ -443,7 +478,9 @@ class TestSummaryJsonAndExitCodes(unittest.TestCase):
         self.assertIn("EMPTY_LINE", out)
 
     def test_cli_exit_one_for_medium(self):
-        code, out, _ = run_cli(["--json", "-"], "0 HEAD\n0 @I1@ INDI\n1 SEX M\n0 TRLR\n".encode("utf-8"))
+        code, out, _ = run_cli(
+            ["--json", "-"], "0 HEAD\n0 @I1@ INDI\n1 SEX M\n0 TRLR\n".encode("utf-8")
+        )
         self.assertEqual(1, code)
         self.assertIn("INDI_MISSING_NAME", out)
 
@@ -481,7 +518,17 @@ class TestSummaryJsonAndExitCodes(unittest.TestCase):
 class TestParserUnits(unittest.TestCase):
     def test_parse_entry_normal_line(self):
         entry = parse_entries("0 @I1@ INDI")[0]
-        self.assertEqual((0, "@I1@", True, "INDI", True, ""), (entry.level, entry.xref, entry.xref_valid, entry.tag, entry.tag_valid, entry.value))
+        self.assertEqual(
+            (0, "@I1@", True, "INDI", True, ""),
+            (
+                entry.level,
+                entry.xref,
+                entry.xref_valid,
+                entry.tag,
+                entry.tag_valid,
+                entry.value,
+            ),
+        )
         self.assertEqual([], entry.issues)
 
     def test_parse_entry_value_with_spaces_kept_verbatim(self):
